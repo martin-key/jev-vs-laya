@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { useSettings } from "@/lib/settings";
 import { ArenaLogo, MadeByEncorp } from "./Brand";
 
-const NAV = [
+const NAV: { href: string; label: string; short?: string }[] = [
+  { href: "/guide", label: "How it works", short: "Guide" },
   { href: "/classifier", label: "Classifier" },
   { href: "/snake", label: "Snake" },
   { href: "/glide", label: "Glide" },
-  { href: "/guide", label: "Guide" },
 ];
 
 export function Header() {
@@ -37,18 +37,25 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-full px-2 py-1.5 text-xs transition sm:px-3 sm:text-sm ${
+                className={`rounded-full px-1.5 py-1.5 text-xs whitespace-nowrap transition min-[360px]:px-2 sm:px-3 sm:text-sm ${
                   active ? "text-text bg-white/10" : "text-muted hover:text-text"
                 }`}
               >
-                {item.label}
+                {item.short ? (
+                  <>
+                    <span className="min-[440px]:hidden">{item.short}</span>
+                    <span className="hidden min-[440px]:inline">{item.label}</span>
+                  </>
+                ) : (
+                  item.label
+                )}
               </Link>
             );
           })}
           <button
             type="button"
             onClick={() => setDialogOpen(true)}
-            className="border-line ml-2 inline-flex items-center gap-2 rounded-full border bg-white/5 px-3 py-1.5 text-sm transition hover:bg-white/10"
+            className="border-line ml-1 inline-flex items-center gap-2 rounded-full border bg-white/5 px-2.5 py-1.5 text-sm transition hover:bg-white/10 sm:ml-2 sm:px-3"
           >
             <StatusDot on={loaded && configured.jev} color="bg-jev" label="Jev" />
             <StatusDot on={loaded && configured.laya} color="bg-laya" label="Laya" />

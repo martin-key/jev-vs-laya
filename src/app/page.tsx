@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MadeByEncorp } from "@/components/Brand";
 import { JEV_PRICING, LAYA_PRICING } from "@/lib/pricing";
 import { OpenSettingsButton } from "@/components/OpenSettingsButton";
+import { HeroFlow } from "@/components/guide/Visuals";
 
 const DEMOS = [
   {
@@ -55,7 +56,7 @@ export default function Home() {
             href="/guide"
             className="border-line rounded-full border bg-white/5 px-5 py-2 text-sm font-medium transition hover:bg-white/10"
           >
-            How they work
+            How decision models work
           </Link>
           <OpenSettingsButton />
         </div>
@@ -82,6 +83,30 @@ export default function Home() {
             </div>
           </Link>
         ))}
+      </section>
+
+      <section className="mt-4">
+        <Link
+          href="/guide"
+          className="card group grid overflow-hidden transition hover:border-white/20 md:grid-cols-[1fr_1.3fr]"
+        >
+          <div className="flex flex-col justify-center gap-3 p-6 sm:p-8">
+            <span className="text-encorp text-xs font-medium tracking-wide uppercase">
+              New · visual guide
+            </span>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              How do decision models like Jev and Laya work?
+            </h2>
+            <p className="text-muted">
+              Diagrams and animations that explain System One models, how they differ from chat LLMs, how to
+              run each one, and how to let Jev pick the right Claude model.
+            </p>
+            <span className="text-text mt-2 text-sm font-medium">Read the guide →</span>
+          </div>
+          <div className="grid-bg border-line border-t p-4 md:border-t-0 md:border-l">
+            <HeroFlow />
+          </div>
+        </Link>
       </section>
 
       <section className="mt-4 grid gap-4 md:grid-cols-2">

@@ -1,4 +1,4 @@
-import { EncorpMark, ENCORP_URL, REPO_URL } from "./Brand";
+import { EncorpLogo, ENCORP_URL, REPO_URL } from "./Brand";
 import { JEV_PRICING, LAYA_PRICING } from "@/lib/pricing";
 
 export function Footer() {
@@ -10,10 +10,11 @@ export function Footer() {
             href={ENCORP_URL}
             target="_blank"
             rel="noopener"
-            className="text-text hover:text-encorp flex items-center gap-2 font-medium"
+            aria-label="Made by encorp.ai"
+            className="text-muted hover:text-text flex items-center gap-2.5 text-xs font-medium transition"
           >
-            <EncorpMark className="text-encorp h-5 w-5" />
-            Made by encorp.ai
+            <span>Made by</span>
+            <EncorpLogo className="h-5 w-auto" />
           </a>
           <span className="hidden text-white/20 sm:inline">·</span>
           <a href={REPO_URL} target="_blank" rel="noopener" className="hover:text-text">
