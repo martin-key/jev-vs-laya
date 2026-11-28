@@ -58,7 +58,8 @@ export async function decide<Q extends Record<string, string>>(
   try {
     // Local endpoints are called straight from the browser, so they work the
     // same in development and in the deployed static site. Remote APIs go
-    // through the dev proxy when it exists (`npm run dev`).
+    // through a proxy when there is one: the dev server's (`npm run dev`) or
+    // the Cloudflare Worker's (`npm run build:cloudflare`).
     const proxy = isLocalEndpoint(endpoint) ? "" : process.env.NEXT_PUBLIC_DEV_PROXY;
     const key = cfg.apiKey.trim();
     res = await fetch(proxy || endpoint, {
@@ -77,7 +78,7 @@ export async function decide<Q extends Record<string, string>>(
       isLocalEndpoint(endpoint)
         ? `Network error. Check that the service at ${endpoint} is running and allows browser requests (CORS).`
         : process.env.NEXT_PUBLIC_DEV_PROXY
-          ? "Network error. Check that the dev server is still running."
+          ? "Network error. Check that the dev server or API proxy is reachable."
           : "Network error. The API may not allow browser requests (CORS). Run the app with npm run dev, or see the README for proxy options.",
       engine,
     );

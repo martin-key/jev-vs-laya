@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cloudflare": "next build",
+    "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy",
+    "preview:cloudflare": "npm run build:cloudflare && wrangler dev",
     "start": "npx serve@14 out",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -31,13 +34,14 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "wrangler": "4.162.0"
   },
   "description": "Side-by-side visual demos of the Jev and Laya AI decision models, with live cost counters. Made by encorp.ai.",
   "license": "MIT",
   "author": "encorp.ai (https://encorp.ai)",
   "homepage": "https://encorp.ai",
   "engines": {
-    "node": ">=20.9"
+    "node": ">=22.12"
   }
 }
