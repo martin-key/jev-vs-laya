@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Python (scripts/laya_cors.py)
+__pycache__/
+.venv-laya/
