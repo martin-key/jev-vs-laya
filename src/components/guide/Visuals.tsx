@@ -329,6 +329,7 @@ export function NoulViz({ p = 0.97 }: { p?: number }) {
 /* ------------------------------------------------ */
 
 export function ValleyDiagram() {
+  const reduced = useReducedMotion();
   // Energy landscape with three valleys; the deepest one is the answer.
   const curve =
     "M20 70 C70 70 80 150 120 150 C160 150 170 60 220 60 C270 60 280 205 330 205 C380 205 390 80 440 80 C490 80 500 130 540 130 C580 130 590 70 620 70";
@@ -373,18 +374,23 @@ export function ValleyDiagram() {
           </text>
         </g>
       ))}
-      {/* The particle: drops in, overshoots once, settles in the billing valley. */}
-      <circle r="9" fill="#eef0f7" stroke="#0891b2" strokeWidth="3">
-        <animateMotion
-          dur="5s"
-          repeatCount="indefinite"
-          keyPoints="0.30;0.43;0.62;0.47;0.55;0.505;0.515;0.51;0.51"
-          keyTimes="0;0.12;0.28;0.42;0.54;0.64;0.72;0.8;1"
-          calcMode="spline"
-          keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0 0 1 1"
-          path={curve}
-        />
-      </circle>
+      {/* The particle: drops in, overshoots once, settles in the billing valley.
+          SMIL ignores the reduced-motion media query, so draw it at rest instead. */}
+      {reduced ? (
+        <circle cx="330" cy="196" r="9" fill="#eef0f7" stroke="#0891b2" strokeWidth="3" />
+      ) : (
+        <circle r="9" fill="#eef0f7" stroke="#0891b2" strokeWidth="3">
+          <animateMotion
+            dur="5s"
+            repeatCount="indefinite"
+            keyPoints="0.30;0.43;0.62;0.47;0.55;0.505;0.515;0.51;0.51"
+            keyTimes="0;0.12;0.28;0.42;0.54;0.64;0.72;0.8;1"
+            calcMode="spline"
+            keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0 0 1 1"
+            path={curve}
+          />
+        </circle>
+      )}
       <text x="220" y="40" textAnchor="middle" fontSize="11" fill="#8b90a7">
         input dropped in here
       </text>
