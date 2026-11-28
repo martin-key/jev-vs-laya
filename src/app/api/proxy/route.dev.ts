@@ -4,6 +4,8 @@
  * `x-proxy-target` header; the request is forwarded from the Node.js server,
  * where CORS does not apply.
  */
+import { isAllowedTarget } from "@/lib/proxyTarget";
+
 export const dynamic = "force-dynamic";
 
 const FORWARDED_HEADERS = ["authorization", "content-type", "accept"];
@@ -16,8 +18,11 @@ export async function POST(req: Request): Promise<Response> {
   } catch {
     return Response.json({ message: "Missing or invalid x-proxy-target header" }, { status: 400 });
   }
-  if (url.protocol !== "https:") {
-    return Response.json({ message: "Only https:// targets can be proxied" }, { status: 400 });
+  if (!isAllowedTarget(url)) {
+    return Response.json(
+      { message: "Only https:// targets, or http:// on localhost and private networks, can be proxied" },
+      { status: 400 },
+    );
   }
 
   const headers = new Headers();
