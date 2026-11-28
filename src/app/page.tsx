@@ -1,103 +1,243 @@
-import Image from "next/image";
+import Link from "next/link";
+import { MadeByEncorp } from "@/components/Brand";
+import { JEV_PRICING, LAYA_PRICING } from "@/lib/pricing";
+import { OpenSettingsButton } from "@/components/OpenSettingsButton";
+
+const DEMOS = [
+  {
+    href: "/classifier",
+    n: "01",
+    title: "Document classifier",
+    body: "Contracts, invoices and support tickets. Each model names the document type and picks the team that should handle it.",
+    tag: "2 decisions per call",
+    art: <ClassifierArt />,
+  },
+  {
+    href: "/snake",
+    n: "02",
+    title: "Snake",
+    body: "The model reads the board and chooses every turn. Same apples for both, so the better driver wins.",
+    tag: "1 call per move",
+    art: <SnakeArt />,
+  },
+  {
+    href: "/glide",
+    n: "03",
+    title: "Glide",
+    body: "An original side-scroller: lift or coast through rock spires. Split-second decisions, many calls a minute.",
+    tag: "1 call per 0.12 s of flight",
+    art: <GlideArt />,
+  },
+];
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <>
+      <section className="relative pt-16 pb-14 text-center sm:pt-24">
+        <MadeByEncorp className="mx-auto" />
+        <h1 className="mx-auto mt-6 max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl">
+          Two decision models.
+          <br />
+          <span className="text-gradient-jev">Jev</span>
+          <span className="text-muted px-3">vs</span>
+          <span className="text-gradient-laya">Laya</span>
+          <span>, live.</span>
+        </h1>
+        <p className="text-muted mx-auto mt-5 max-w-2xl text-lg">
+          Run both models side by side on three visual tasks and watch speed, accuracy and cost add up in real
+          time. Bring your own keys; everything runs in your browser.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/classifier" className="btn-primary">
+            Start the demos
+          </Link>
+          <OpenSettingsButton />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-3">
+        {DEMOS.map((d) => (
+          <Link
+            key={d.href}
+            href={d.href}
+            className="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-white/20"
+          >
+            <div className="grid-bg border-line relative h-44 border-b">{d.art}</div>
+            <div className="flex flex-1 flex-col gap-2 p-5">
+              <div className="text-muted flex items-center justify-between text-xs">
+                <span className="font-mono">{d.n}</span>
+                <span className="border-line rounded-full border px-2 py-0.5">{d.tag}</span>
+              </div>
+              <h2 className="text-lg font-semibold">{d.title}</h2>
+              <p className="text-muted text-sm">{d.body}</p>
+              <span className="text-text/80 group-hover:text-text mt-auto pt-3 text-sm font-medium">
+                Open demo →
+              </span>
+            </div>
+          </Link>
+        ))}
+      </section>
+
+      <section className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="card border-jev/25 p-6">
+          <div className="flex items-baseline justify-between">
+            <h3 className="text-gradient-jev text-xl font-semibold">Jev</h3>
+            <span className="text-muted text-xs">by TypeSafe</span>
+          </div>
+          <p className="tabular mt-3 text-3xl font-semibold">
+            ${JEV_PRICING.inputPerMillionTokens}
+            <span className="text-muted text-base font-normal"> / 1M input tokens</span>
+          </p>
+          <p className="text-muted mt-1 text-sm">
+            Output tokens are free. Cost scales with how much context you send.{" "}
+            <a href={JEV_PRICING.source} target="_blank" rel="noopener" className="hover:text-text underline">
+              Official pricing
+            </a>
+          </p>
+        </div>
+        <div className="card border-laya/25 p-6">
+          <div className="flex items-baseline justify-between">
+            <h3 className="text-gradient-laya text-xl font-semibold">Laya</h3>
+            <span className="text-muted text-xs">your endpoint</span>
+          </div>
+          <p className="tabular mt-3 text-3xl font-semibold">
+            ${LAYA_PRICING.perThousandCalls}
+            <span className="text-muted text-base font-normal"> / 1,000 calls</span>
+          </p>
+          <p className="text-muted mt-1 text-sm">Flat per-call price, whatever the size of the request.</p>
+        </div>
+      </section>
+
+      <section className="mt-4 grid gap-4 md:grid-cols-3">
+        {[
+          ["Frontend only", "A static Next.js site. No backend, no telemetry, nothing stored server-side."],
+          [
+            "Keys stay local",
+            "Saved in your browser's local storage and sent only to the endpoints you set.",
+          ],
+          [
+            "Works without keys",
+            "Engines without a key run a clearly labelled local simulation, so you can explore first.",
+          ],
+        ].map(([t, b]) => (
+          <div key={t} className="card p-5">
+            <h3 className="text-sm font-semibold">{t}</h3>
+            <p className="text-muted mt-1 text-sm">{b}</p>
+          </div>
+        ))}
+      </section>
+    </>
+  );
+}
+
+function ClassifierArt() {
+  return (
+    <svg viewBox="0 0 300 170" className="h-full w-full" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <g key={i} transform={`translate(${30 + i * 14} ${30 + i * 12})`}>
+          <rect width="70" height="90" rx="8" fill="#131624" stroke="rgba(255,255,255,0.15)" />
+          {[18, 30, 42, 54].map((y) => (
+            <rect
+              key={y}
+              x="12"
+              y={y}
+              width={y === 18 ? 30 : 46}
+              height="4"
+              rx="2"
+              fill="rgba(255,255,255,0.18)"
+            />
+          ))}
+        </g>
+      ))}
+      <path
+        d="M140 85 C180 85 180 40 220 40"
+        stroke="#a78bfa"
+        strokeWidth="2"
+        fill="none"
+        strokeDasharray="4 4"
+      />
+      <path
+        d="M140 85 C180 85 180 130 220 130"
+        stroke="#2dd4bf"
+        strokeWidth="2"
+        fill="none"
+        strokeDasharray="4 4"
+      />
+      <rect x="222" y="24" width="56" height="32" rx="8" fill="rgba(167,139,250,0.15)" stroke="#a78bfa" />
+      <rect x="222" y="114" width="56" height="32" rx="8" fill="rgba(45,212,191,0.15)" stroke="#2dd4bf" />
+      <text x="250" y="44" textAnchor="middle" fontSize="10" fill="#c4b5fd">
+        Legal
+      </text>
+      <text x="250" y="134" textAnchor="middle" fontSize="10" fill="#5eead4">
+        Finance
+      </text>
+    </svg>
+  );
+}
+
+function SnakeArt() {
+  const cells = [
+    [3, 5],
+    [4, 5],
+    [5, 5],
+    [6, 5],
+    [6, 4],
+    [6, 3],
+    [7, 3],
+    [8, 3],
+  ];
+  return (
+    <svg viewBox="0 0 300 170" className="h-full w-full" aria-hidden>
+      {cells.map(([x, y], i) => (
+        <rect
+          key={i}
+          x={x * 18 + 40}
+          y={y * 18 + 10}
+          width="15"
+          height="15"
+          rx="4"
+          fill="#a78bfa"
+          opacity={0.35 + (i / cells.length) * 0.65}
+        />
+      ))}
+      {[
+        [9, 7],
+        [10, 7],
+        [11, 7],
+        [11, 6],
+      ].map(([x, y], i) => (
+        <rect
+          key={i}
+          x={x * 18 + 40}
+          y={y * 18 + 10}
+          width="15"
+          height="15"
+          rx="4"
+          fill="#2dd4bf"
+          opacity={0.4 + i * 0.2}
+        />
+      ))}
+      <circle cx={12 * 18 + 47} cy={3 * 18 + 17} r="6" fill="#f5b544" />
+    </svg>
+  );
+}
+
+function GlideArt() {
+  return (
+    <svg viewBox="0 0 300 170" className="h-full w-full" aria-hidden>
+      <rect x="150" y="0" width="30" height="55" fill="#1c1f2e" />
+      <rect x="150" y="115" width="30" height="55" fill="#1c1f2e" />
+      <rect x="150" y="52" width="30" height="3" fill="#2dd4bf" />
+      <rect x="150" y="115" width="30" height="3" fill="#2dd4bf" />
+      <rect x="250" y="0" width="30" height="85" fill="#1c1f2e" />
+      <rect x="250" y="82" width="30" height="3" fill="#a78bfa" />
+      <path
+        d="M40 120 Q 90 60 130 90 T 200 80"
+        stroke="rgba(255,255,255,0.25)"
+        strokeDasharray="3 5"
+        fill="none"
+      />
+      <path d="M220 80 l-22 -9 l5 9 l-5 9 Z" fill="#f4f4fb" />
+    </svg>
   );
 }

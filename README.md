@@ -1,36 +1,157 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+# Jev vs Laya
 
-First, run the development server:
+**Watch two AI decision models compete, live, on three visual tasks, with a running cost counter for each.**
+
+[![CI](https://github.com/encorp-io/jev-vs-laya/actions/workflows/ci.yml/badge.svg)](https://github.com/encorp-io/jev-vs-laya/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+Made by [encorp.ai](https://encorp.ai)
+
+</div>
+
+![Jev vs Laya home page](docs/screenshot.png)
+
+---
+
+Jev vs Laya is a frontend-only Next.js app that sends the same decisions to two
+decision models and shows the results side by side:
+
+| Demo                    | What the models decide                                                                                                                            | Calls                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **Document classifier** | Is this a contract, an invoice or a support ticket, and which team (Legal, Finance, Customer Support, Engineering, Procurement) should handle it? | 1 call per document (two questions in one request) |
+| **Snake**               | Up, down, left or right, on every step. Both engines play an identically seeded board.                                                            | 1 call per move                                    |
+| **Glide**               | An original side-scroller: lift or coast through gaps between rock spires, every 0.12 s of game time.                                             | 1 call per 0.12 s of flight                        |
+
+The games are turn-based: the world waits for each answer, so a faster API
+plays faster. Pick **Turbo**, **Fast** or **Normal** to set a minimum time per
+turn for demos.
+
+## Live cost counters
+
+Every call is metered in the browser and priced as follows:
+
+| Model              | Price                                          | Source                                                                                                                                                                                                                      |
+| ------------------ | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Jev** (TypeSafe) | $0.042 per 1M input tokens, output tokens free | [TypeSafe launch post](https://typesafe.ai/blog/introducing-system-one-models-and-jev) ("Input tokens: $0.042 / MTok … Output tokens: FREE"), also on [typesafe.ai](https://typesafe.ai/) as "$42 per billion input tokens" |
+| **Laya**           | $0.05 per 1,000 calls                          | Flat per-call price                                                                                                                                                                                                         |
+
+Jev's token counts come from the `usage` field of each response. If a
+provider omits `usage`, the app estimates about 4 characters per token. Prices
+live in [`src/lib/pricing.ts`](src/lib/pricing.ts) if you need to change them.
+
+## Quick start
 
 ```bash
+git clone https://github.com/encorp-io/jev-vs-laya.git
+cd jev-vs-laya
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000, click **API keys** and enter:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Jev**: your TypeSafe API key (get one at [console.typesafe.ai](https://console.typesafe.ai/keys)).
+  Advanced settings let you change the base URL (default `https://api.typesafe.ai`) and model (default `jev-latest`).
+- **Laya**: the full endpoint URL of your Laya deployment and its API key.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Keys are saved in your browser's `localStorage` only. They are sent only to the
+endpoints you configure, directly from your browser. Use **Forget saved keys**
+to remove them.
 
-## Learn More
+An engine without a key runs a **local simulation**, clearly marked
+"Simulated", so you can try the UI first. Simulated answers come from a simple
+heuristic, not from either model.
 
-To learn more about Next.js, take a look at the following resources:
+## API contract
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Both engines are called with the TypeSafe "System One" request format
+([docs](https://docs.typesafe.ai/introduction/quickstart.md)):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```http
+POST {endpoint}
+Authorization: Bearer <api key>
+Content-Type: application/json
 
-## Deploy on Vercel
+{
+  "model": "jev-latest",
+  "state": "Snake game on a 14x14 grid …",
+  "questions": {
+    "move": {
+      "type": "choice",
+      "instructions": "Pick the next move …",
+      "criteria": { "up": "Move the head one cell up", "down": "…", "right": "…" }
+    }
+  }
+}
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Jev's endpoint is `{baseUrl}/v1/systemone`.
+- Laya's endpoint is exactly the URL you enter. `model` is sent only if you set one.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Responses are parsed leniently. The app accepts the TypeSafe shape
+(`answers: { move: { choice, confidence, probabilities } }`) and the array
+shape used by `/v1/decisions` gateways (`answers: [{ name, value, probabilities }]`).
+See [`src/lib/engines/protocol.ts`](src/lib/engines/protocol.ts).
+
+### CORS
+
+The app calls the APIs from the browser. If an API does not send CORS headers,
+the browser blocks the call and the app reports a network error. Options:
+
+- Point Jev's **Base URL** at a TypeSafe-compatible gateway that allows browser
+  calls, for example Vercel AI Gateway (`https://ai-gateway.vercel.sh/typesafe`,
+  with model `typesafe-ai/jev` and an AI Gateway key), or at your own small proxy.
+- Expose your Laya deployment with an `Access-Control-Allow-Origin` header for
+  the origin that hosts this app.
+
+## Scripts
+
+| Command                           | Description                          |
+| --------------------------------- | ------------------------------------ |
+| `npm run dev`                     | Start the dev server                 |
+| `npm run build`                   | Build the static site into `out/`    |
+| `npm start`                       | Serve `out/` locally                 |
+| `npm run lint`                    | ESLint                               |
+| `npm run typecheck`               | TypeScript, no emit                  |
+| `npm run format` / `format:check` | Prettier                             |
+| `npm test`                        | Unit tests (Vitest)                  |
+| `npm run check`                   | Everything CI runs, except the build |
+
+## Deploying
+
+`npm run build` produces a fully static site in `out/` that any static host can
+serve (Vercel, Netlify, Cloudflare Pages, GitHub Pages, S3). To serve from a
+sub-path, set `NEXT_PUBLIC_BASE_PATH`, for example
+`NEXT_PUBLIC_BASE_PATH=/jev-vs-laya npm run build`.
+
+## Project layout
+
+```
+src/
+  app/                  Next.js routes: home, classifier, snake, glide
+  components/           UI: header, settings dialog, game canvases, stats
+  lib/
+    engines/            API client, request/response protocol, simulator
+    games/              Pure, deterministic game logic (snake, glide)
+    classifier/         Sample documents, questions and labels
+    pricing.ts          Price constants and cost maths
+    useArena.ts         Runs both engines side by side on the same game
+```
+
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and
+our [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues as described
+in [SECURITY.md](SECURITY.md).
+
+## Disclaimer
+
+Jev is a product of TypeSafe. Laya is a third-party model. This project is not
+affiliated with or endorsed by either vendor. Prices are shown for comparison
+and may change; check each vendor's current pricing before relying on them.
+
+## License
+
+[MIT](LICENSE) © [encorp.ai](https://encorp.ai)
