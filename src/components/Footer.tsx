@@ -26,7 +26,8 @@ export function Footer() {
             TypeSafe
           </a>
           ). Laya ${LAYA_PRICING.perThousandCalls} per 1,000 calls. Your API keys stay in this browser&apos;s
-          local storage and are sent only to the endpoints you configure.
+          local storage and are sent only to the endpoints you configure (through the local proxy in
+          development).
         </p>
       </div>
     </footer>

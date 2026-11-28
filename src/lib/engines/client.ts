@@ -45,11 +45,14 @@ export async function decide<Q extends Record<string, string>>(
   const started = performance.now();
   let res: Response;
   try {
-    res = await fetch(endpointFor(engine, settings), {
+    const endpoint = endpointFor(engine, settings);
+    const proxy = process.env.NEXT_PUBLIC_DEV_PROXY;
+    res = await fetch(proxy || endpoint, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${cfg.apiKey.trim()}`,
         "Content-Type": "application/json",
+        ...(proxy ? { "x-proxy-target": endpoint } : {}),
       },
       body: JSON.stringify(body),
       signal,
@@ -57,7 +60,9 @@ export async function decide<Q extends Record<string, string>>(
   } catch (err) {
     if ((err as Error).name === "AbortError") throw err;
     throw new EngineError(
-      "Network error. The API may not allow browser requests (CORS). See the README for proxy options.",
+      process.env.NEXT_PUBLIC_DEV_PROXY
+        ? "Network error. Check that the dev server is still running."
+        : "Network error. The API may not allow browser requests (CORS). Run the app with npm run dev, or see the README for proxy options.",
       engine,
     );
   }

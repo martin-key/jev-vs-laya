@@ -40,21 +40,27 @@ export function useArena<S, Q extends Record<string, string>>(game: ArenaGame<S,
     jev: { state: game.create(seed), stats: EMPTY_STATS },
     laya: { state: game.create(seed), stats: EMPTY_STATS },
   }));
+  // The game loop reads lanes through this ref. It is updated synchronously on
+  // every change, because React may apply state updaters lazily.
   const lanesRef = useRef(lanes);
-  lanesRef.current = lanes;
   const runId = useRef(0);
   const turnRef = useRef(turnMs);
   turnRef.current = turnMs;
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
-  const update = useCallback((engine: EngineId, fn: (l: EngineLane<S, Q>) => EngineLane<S, Q>) => {
-    setLanes((prev) => {
-      const next = { ...prev, [engine]: fn(prev[engine]) };
-      lanesRef.current = next;
-      return next;
-    });
+  const commit = useCallback((next: Record<EngineId, EngineLane<S, Q>>) => {
+    lanesRef.current = next;
+    setLanes(next);
   }, []);
+
+  const update = useCallback(
+    (engine: EngineId, fn: (l: EngineLane<S, Q>) => EngineLane<S, Q>) => {
+      const prev = lanesRef.current;
+      commit({ ...prev, [engine]: fn(prev[engine]) });
+    },
+    [commit],
+  );
 
   const loop = useCallback(
     async (engine: EngineId, id: number, controller: AbortController) => {
@@ -123,22 +129,20 @@ export function useArena<S, Q extends Record<string, string>>(game: ArenaGame<S,
     stop();
     const next = 1 + Math.floor(Math.random() * 1e9);
     setSeed(next);
-    setLanes((prev) => {
-      const fresh = {
-        jev: { stats: { ...prev.jev.stats, lastError: undefined }, state: game.create(next) },
-        laya: { stats: { ...prev.laya.stats, lastError: undefined }, state: game.create(next) },
-      };
-      lanesRef.current = fresh;
-      return fresh;
+    const prev = lanesRef.current;
+    commit({
+      jev: { stats: { ...prev.jev.stats, lastError: undefined }, state: game.create(next) },
+      laya: { stats: { ...prev.laya.stats, lastError: undefined }, state: game.create(next) },
     });
-  }, [game, stop]);
+  }, [game, stop, commit]);
 
   const resetCosts = useCallback(() => {
-    setLanes((prev) => ({
+    const prev = lanesRef.current;
+    commit({
       jev: { ...prev.jev, stats: EMPTY_STATS },
       laya: { ...prev.laya, stats: EMPTY_STATS },
-    }));
-  }, []);
+    });
+  }, [commit]);
 
   useEffect(() => stop, [stop]);
 

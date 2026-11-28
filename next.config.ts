@@ -1,17 +1,25 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 /**
- * Static export: the app is frontend-only and can be hosted on any static
- * host (GitHub Pages, Vercel, Netlify, S3, …). Set NEXT_PUBLIC_BASE_PATH when
- * serving from a sub-path such as https://user.github.io/jev-vs-laya.
+ * Production: a static export that any static host can serve. Set
+ * NEXT_PUBLIC_BASE_PATH when serving from a sub-path such as
+ * https://user.github.io/jev-vs-laya.
+ *
+ * Development (`npm run dev`): also serves `src/app/api/proxy/route.dev.ts`, a
+ * local proxy that forwards API calls server-side, so APIs without browser
+ * CORS support work. Files ending in `.dev.ts` are only routes in dev.
  */
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || undefined;
-
-const nextConfig: NextConfig = {
-  output: "export",
-  basePath,
-  images: { unoptimized: true },
-  trailingSlash: true,
-};
-
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  const isDev = phase === PHASE_DEVELOPMENT_SERVER;
+  return {
+    ...(isDev ? {} : { output: "export" }),
+    pageExtensions: isDev ? ["tsx", "ts", "dev.ts"] : ["tsx", "ts"],
+    basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
+    images: { unoptimized: true },
+    trailingSlash: true,
+    env: {
+      NEXT_PUBLIC_DEV_PROXY: isDev ? `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/proxy/` : "",
+    },
+  };
+}

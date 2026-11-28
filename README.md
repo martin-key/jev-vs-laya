@@ -57,7 +57,8 @@ Open http://localhost:3000, click **API keys** and enter:
 - **Laya**: your Laya API key. The endpoint defaults to `https://api.laya-ai.com/v1/systemone` and can be changed for a self-hosted or proxied deployment.
 
 Keys are saved in your browser's `localStorage` only. They are sent only to the
-endpoints you configure, directly from your browser. Use **Forget saved keys**
+endpoints you configure, through the local dev proxy when you use `npm run dev`
+(see [CORS and the local proxy](#cors-and-the-local-proxy)). Use **Forget saved keys**
 to remove them.
 
 An engine without a key runs a **local simulation**, clearly marked
@@ -95,16 +96,23 @@ Responses are parsed leniently. The app accepts the TypeSafe shape
 shape used by `/v1/decisions` gateways (`answers: [{ name, value, probabilities }]`).
 See [`src/lib/engines/protocol.ts`](src/lib/engines/protocol.ts).
 
-### CORS
+### CORS and the local proxy
 
-The app calls the APIs from the browser. If an API does not send CORS headers,
-the browser blocks the call and the app reports a network error. Options:
+In our testing, Jev's and Laya's APIs blocked calls made straight from a browser (CORS),
+so:
 
-- Point Jev's **Base URL** at a TypeSafe-compatible gateway that allows browser
-  calls, for example Vercel AI Gateway (`https://ai-gateway.vercel.sh/typesafe`,
-  with model `typesafe-ai/jev` and an AI Gateway key), or at your own small proxy.
-- Expose your Laya deployment with an `Access-Control-Allow-Origin` header for
-  the origin that hosts this app.
+- **`npm run dev` (recommended for demos)** also starts a small built-in proxy
+  at `/api/proxy`. The browser sends each call there with the real endpoint in
+  an `x-proxy-target` header, and the Next.js server forwards it. Only `https://`
+  targets are forwarded, and only the `Authorization`, `Content-Type` and
+  `Accept` headers are passed on. The proxy lives in
+  [`src/app/api/proxy/route.dev.ts`](src/app/api/proxy/route.dev.ts) and is
+  never part of the static build.
+- **Static hosting** (`npm run build`): there is no proxy, so the browser calls
+  the endpoints directly. Point Jev's **Base URL** and Laya's **Endpoint URL**
+  at something that allows browser calls from your site, for example your own
+  small proxy or a TypeSafe-compatible gateway such as Vercel AI Gateway
+  (`https://ai-gateway.vercel.sh/typesafe`, with model `typesafe-ai/jev`).
 
 ## Scripts
 
