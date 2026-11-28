@@ -9,6 +9,10 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
  * Development (`npm run dev`): also serves `src/app/api/proxy/route.dev.ts`, a
  * local proxy that forwards API calls server-side, so APIs without browser
  * CORS support work. Files ending in `.dev.ts` are only routes in dev.
+ *
+ * Cloudflare (`npm run build:cloudflare`): the same static export, built with
+ * NEXT_PUBLIC_API_PROXY=/api/proxy/ so the browser uses the proxy that the
+ * Worker in `src/worker/` serves next to the site.
  */
 export default function config(phase: string): NextConfig {
   const isDev = phase === PHASE_DEVELOPMENT_SERVER;
@@ -19,7 +23,9 @@ export default function config(phase: string): NextConfig {
     images: { unoptimized: true },
     trailingSlash: true,
     env: {
-      NEXT_PUBLIC_DEV_PROXY: isDev ? `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/proxy/` : "",
+      NEXT_PUBLIC_DEV_PROXY: isDev
+        ? `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/proxy/`
+        : (process.env.NEXT_PUBLIC_API_PROXY ?? ""),
     },
   };
 }

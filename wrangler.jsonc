@@ -1,0 +1,23 @@
+// Cloudflare Worker that serves the static export (`out/`) and the hosted API
+// proxy (`/api/proxy/`, see src/worker/apiProxy.ts).
+// Build and deploy: `npm run deploy:cloudflare`. Workers Builds runs the same
+// steps on every push to main.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jev-vs-laya",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-20",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"],
+  },
+  "routes": [{ "pattern": "jev-vs-laya.encorp.ai", "custom_domain": true }],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // Extra API hosts the proxy may forward to, comma-separated.
+    "PROXY_ALLOWED_HOSTS": "",
+  },
+}
