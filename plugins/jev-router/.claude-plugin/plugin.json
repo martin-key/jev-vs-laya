@@ -1,0 +1,8 @@
+{
+  "name": "jev-router",
+  "version": "0.1.0",
+  "description": "Use Jev or Laya, System One decision models, to pick which Claude model should handle a request.",
+  "author": { "name": "encorp.ai", "url": "https://encorp.ai" },
+  "homepage": "https://github.com/martin-key/jev-vs-laya",
+  "license": "MIT"
+}
