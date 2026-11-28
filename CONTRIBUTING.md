@@ -5,7 +5,7 @@ and what we look for in a pull request.
 
 ## Development setup
 
-1. Install Node.js 20.9 or newer (`.nvmrc` pins the version we use).
+1. Install Node.js 22.12 or newer (`.nvmrc` pins the version we use).
 2. `npm ci`
 3. `npm run dev` and open http://localhost:3000
 
