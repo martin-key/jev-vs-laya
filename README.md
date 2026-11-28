@@ -4,7 +4,7 @@
 
 **Watch two AI decision models compete, live, on three visual tasks, with a running cost counter for each.**
 
-[![CI](https://github.com/encorp-io/jev-vs-laya/actions/workflows/ci.yml/badge.svg)](https://github.com/encorp-io/jev-vs-laya/actions/workflows/ci.yml)
+[![CI](https://github.com/martin-key/jev-vs-laya/actions/workflows/ci.yml/badge.svg)](https://github.com/martin-key/jev-vs-laya/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Made by [encorp.ai](https://encorp.ai)
@@ -44,7 +44,7 @@ live in [`src/lib/pricing.ts`](src/lib/pricing.ts) if you need to change them.
 ## Quick start
 
 ```bash
-git clone https://github.com/encorp-io/jev-vs-laya.git
+git clone https://github.com/martin-key/jev-vs-laya.git
 cd jev-vs-laya
 npm ci
 npm run dev
@@ -54,7 +54,7 @@ Open http://localhost:3000, click **API keys** and enter:
 
 - **Jev**: your TypeSafe API key (get one at [console.typesafe.ai](https://console.typesafe.ai/keys)).
   Advanced settings let you change the base URL (default `https://api.typesafe.ai`) and model (default `jev-latest`).
-- **Laya**: the full endpoint URL of your Laya deployment and its API key.
+- **Laya**: your Laya API key. The endpoint defaults to `https://api.laya-ai.com/v1/systemone` and can be changed for a self-hosted or proxied deployment.
 
 Keys are saved in your browser's `localStorage` only. They are sent only to the
 endpoints you configure, directly from your browser. Use **Forget saved keys**
@@ -88,7 +88,7 @@ Content-Type: application/json
 ```
 
 - Jev's endpoint is `{baseUrl}/v1/systemone`.
-- Laya's endpoint is exactly the URL you enter. `model` is sent only if you set one.
+- Laya's endpoint is the URL in settings (default `https://api.laya-ai.com/v1/systemone`), which takes the same System One format. `model` is sent only if you set one.
 
 Responses are parsed leniently. The app accepts the TypeSafe shape
 (`answers: { move: { choice, confidence, probabilities } }`) and the array

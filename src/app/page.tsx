@@ -98,7 +98,7 @@ export default function Home() {
         <div className="card border-laya/25 p-6">
           <div className="flex items-baseline justify-between">
             <h3 className="text-gradient-laya text-xl font-semibold">Laya</h3>
-            <span className="text-muted text-xs">your endpoint</span>
+            <span className="text-muted text-xs">laya-ai.com</span>
           </div>
           <p className="tabular mt-3 text-3xl font-semibold">
             ${LAYA_PRICING.perThousandCalls}

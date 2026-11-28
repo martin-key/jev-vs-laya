@@ -135,8 +135,8 @@ export function SettingsDialog() {
             label="Endpoint URL"
             value={draft.laya.url}
             onChange={(v) => set("laya", "url", v)}
-            placeholder="https://your-laya-host/v1/systemone"
-            hint="Full URL that accepts a decision request (state + questions)."
+            placeholder={DEFAULT_SETTINGS.laya.url}
+            hint="Laya's System One endpoint. Change it only for a self-hosted or proxied deployment."
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <Field

@@ -20,7 +20,7 @@ export const ENGINE_META: Record<
   },
   laya: {
     name: "Laya",
-    vendor: "",
+    vendor: "laya-ai.com",
     text: "text-laya",
     border: "border-laya/30",
     bg: "bg-laya",

@@ -11,7 +11,7 @@ import {
 
 export const DEFAULT_SETTINGS: EngineSettings = {
   jev: { apiKey: "", baseUrl: "https://api.typesafe.ai", model: "jev-latest" },
-  laya: { url: "", apiKey: "", model: "" },
+  laya: { url: "https://api.laya-ai.com/v1/systemone", apiKey: "", model: "" },
 };
 
 /** Whether the engine has enough configuration to call a real API. */

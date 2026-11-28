@@ -1,5 +1,5 @@
 export const ENCORP_URL = "https://encorp.ai/?utm_source=jev-vs-laya&utm_medium=app";
-export const REPO_URL = "https://github.com/encorp-io/jev-vs-laya";
+export const REPO_URL = "https://github.com/martin-key/jev-vs-laya";
 
 /** "made by encorp.ai" badge used in the header and footer. */
 export function MadeByEncorp({ className = "" }: { className?: string }) {
