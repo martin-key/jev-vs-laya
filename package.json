@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:cloudflare": "NEXT_PUBLIC_API_PROXY=/api/proxy/ next build",
+    "build:cloudflare": "next build",
     "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy",
     "preview:cloudflare": "npm run build:cloudflare && wrangler dev",
     "start": "npx serve@14 out",
@@ -42,6 +42,6 @@
   "author": "encorp.ai (https://encorp.ai)",
   "homepage": "https://encorp.ai",
   "engines": {
-    "node": ">=20.9"
+    "node": ">=22.12"
   }
 }

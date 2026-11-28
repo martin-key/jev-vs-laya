@@ -44,6 +44,18 @@ describe("hosted API proxy", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it("rejects bodies over the size limit without forwarding", async () => {
+    const fetchImpl = vi.fn();
+    const big = new Request(`${SITE}/api/proxy/`, {
+      method: "POST",
+      headers: { origin: SITE, "x-proxy-target": "https://api.typesafe.ai/v1/systemone" },
+      body: "x".repeat(300 * 1024),
+    });
+    const res = await handleApiProxy(big, { fetchImpl: fetchImpl as unknown as typeof fetch });
+    expect(res.status).toBe(413);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it("accepts extra hosts from configuration", async () => {
     const fetchImpl = vi.fn(async () => new Response("{}"));
     const res = await handleApiProxy(proxyReq("https://laya.example.com/v1/systemone"), {
