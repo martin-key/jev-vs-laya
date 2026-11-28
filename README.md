@@ -77,7 +77,9 @@ or to the local dev proxy that forwards them (see
 them.
 
 An engine without a key runs a **local simulation**, marked "Simulated".
-Simulated answers come from a simple heuristic, not from either model.
+The exception is a [local Laya](#run-laya-locally): an `http://localhost` (or
+private-network) endpoint is called for real even with no key. Simulated
+answers come from a simple heuristic, not from either model.
 
 ## Pricing and the cost counters
 
