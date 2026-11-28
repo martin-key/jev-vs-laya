@@ -332,7 +332,11 @@ export default function GuidePage() {
                 ["Inputs", "Text (images in preview)", "Text, images, audio, video"],
                 ["Context", "64k tokens per request, 262k opt-in", "Up to 73,728 tokens (default engine)"],
                 ["Options per choice", "Up to 255", "About 20 short options before labels get trimmed"],
-                ["Confidence", "(n·p_max − 1) / (n − 1)", "1 − normalised entropy, plus route and abstain"],
+                [
+                  "Confidence",
+                  "(n·p_max − 1) / (n − 1)",
+                  "1 − normalised entropy; gate on answer_confidence",
+                ],
                 [
                   "Can learn from your data",
                   "No, only prompted",
@@ -421,9 +425,10 @@ export default function GuidePage() {
                 <Code>/v1/systemone/batch</Code> (up to 64), not several records packed into one state.
               </Step>
               <Step n={4}>
-                Gate on <Code>route</Code> (<Code>auto</Code> or <Code>review</Code>) or{" "}
-                <Code>answer_confidence</Code>. Laya&apos;s <Code>confidence</Code> is computed differently
-                from Jev&apos;s, so a Jev threshold does not carry over.
+                Gate on <Code>answer_confidence</Code> (the probability of the reported answer), with a
+                threshold fitted on your own data. Laya&apos;s <Code>confidence</Code> measures entropy and is
+                computed differently from Jev&apos;s, so a Jev threshold does not carry over. In Python, the
+                agent also returns a <Code>route</Code> of <Code>auto</Code> or <Code>review</Code>.
               </Step>
               <Step n={5}>
                 Keep a <Code>choice</Code> question to about 20 short, distinct options, and avoid{" "}

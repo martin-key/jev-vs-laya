@@ -23,8 +23,10 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from urllib.parse import urlparse
 
 JEV_URL = "https://api.typesafe.ai/v1/systemone"
+JEV_HOST = "api.typesafe.ai"
 
 # Tier -> Claude model id. Override with CLAUDE_MODEL_SMALL / _MEDIUM / _LARGE.
 MODELS = {
@@ -82,7 +84,7 @@ def ask(url: str, key: str | None, model: str | None, request: str, timeout: flo
         return json.load(resp)
 
 
-def decide(answers: dict, min_confidence: float) -> tuple[str, list[str]]:
+def decide(answers: dict, min_confidence: float, min_answer_confidence: float) -> tuple[str, list[str]]:
     reasons: list[str] = []
     diff = answers.get("difficulty", {})
     score = float(diff.get("score", 1.5))
@@ -105,9 +107,16 @@ def decide(answers: dict, min_confidence: float) -> tuple[str, list[str]]:
         tier = 1
         reasons.append(f"sensitive (p={sensitive:.2f}) -> at least medium")
 
-    # Unsure answers fail safe towards the stronger model. Laya marks these
-    # with route == "review"; Jev gives a confidence from 0 to 1.
-    unsure = diff.get("route") == "review" or float(diff.get("confidence", 1.0)) < min_confidence
+    # Unsure answers fail safe towards the stronger model. The two engines
+    # report confidence differently, so each gets its own threshold:
+    # Laya: answer_confidence = max(p), plus low_confidence when the server
+    #       was given min_confidence. Its `confidence` is 1 - normalised
+    #       entropy and is not meant for gating.
+    # Jev:  confidence from 0 to 1 on the selected answer.
+    if "answer_confidence" in diff:
+        unsure = bool(diff.get("low_confidence")) or float(diff["answer_confidence"]) < min_answer_confidence
+    else:
+        unsure = float(diff.get("confidence", 1.0)) < min_confidence
     if unsure and tier < 2:
         tier += 1
         reasons.append("decision model unsure about difficulty -> up one tier")
@@ -120,7 +129,13 @@ def main() -> int:
     p.add_argument("request", nargs="?", help="the user request (reads stdin when omitted)")
     p.add_argument("--url", default=os.environ.get("SYSTEMONE_URL", JEV_URL))
     p.add_argument("--model", default=os.environ.get("SYSTEMONE_MODEL"), help="decision model, e.g. jev-latest")
-    p.add_argument("--min-confidence", type=float, default=0.35)
+    p.add_argument("--min-confidence", type=float, default=0.35, help="Jev: escalate below this confidence")
+    p.add_argument(
+        "--min-answer-confidence",
+        type=float,
+        default=0.5,
+        help="Laya: escalate below this answer_confidence (fit it on your own traffic)",
+    )
     p.add_argument("--timeout", type=float, default=10.0)
     args = p.parse_args()
 
@@ -129,7 +144,9 @@ def main() -> int:
     if not request:
         p.error("empty request")
 
-    is_jev = "typesafe.ai" in args.url
+    # Only send the TypeSafe key to TypeSafe itself, over https.
+    parsed = urlparse(args.url)
+    is_jev = parsed.scheme == "https" and parsed.hostname == JEV_HOST
     key = os.environ.get("TYPESAFE_API_KEY") if is_jev else os.environ.get("LAYA_API_KEY")
     model = args.model or ("jev-latest" if is_jev else None)
     if is_jev and not key:
@@ -145,7 +162,7 @@ def main() -> int:
         return 1
 
     answers = out.get("answers", {})
-    tier, reasons = decide(answers, args.min_confidence)
+    tier, reasons = decide(answers, args.min_confidence, args.min_answer_confidence)
     print(
         json.dumps(
             {

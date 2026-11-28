@@ -102,8 +102,11 @@ Mapping (all in `decide()` in the script, easy to tune):
 - `difficulty.score` (0 to 3): below 1.0 is **small**, below 2.0 is **medium**, otherwise **large**.
 - `code` or `math_or_logic` with a score of 1.5 or more moves up one tier.
 - `is_sensitive` at 0.5 or more never goes below **medium**.
-- When the decision model is unsure (Laya `route == "review"`, or `confidence` under 0.35)
-  it moves up one tier. Uncertainty fails safe towards the stronger model.
+- When the decision model is unsure it moves up one tier, so uncertainty fails safe towards the
+  stronger model. On Jev that is `confidence` under 0.35 (`--min-confidence`). On Laya it is
+  `answer_confidence` under 0.5 (`--min-answer-confidence`), or `low_confidence` when the server
+  sets one. Laya's own `confidence` measures entropy and is not used for gating.
+- The TypeSafe key is only sent when the URL's host is exactly `api.typesafe.ai` over https.
 - `needs_tools` is reported but does not change the tier. Use it to decide whether to give the
   chosen model tools.
 
@@ -115,7 +118,7 @@ Mapping (all in `decide()` in the script, easy to tune):
 - Refer to parts of a structured state with backtick paths, such as `` `request` ``.
 - Add an `other` option to a `choice` question when the listed options may not cover the input.
 - Laya's `confidence` is not computed the same way as Jev's, so a threshold tuned on one does not
-  transfer. On Laya, gate on `route` or `answer_confidence`. Validate any threshold on the user's
+  transfer. On Laya, gate on `answer_confidence`. Validate any threshold on the user's
   own traffic before relying on it.
 - On Laya, avoid `yes`/`no` or `true`/`false` as `choice` option names, and keep a choice
   question to about 20 short options (Jev takes up to 255).
