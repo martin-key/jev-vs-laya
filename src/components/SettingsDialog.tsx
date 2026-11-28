@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { decide, DEFAULT_SETTINGS } from "@/lib/engines/client";
+import { decide, DEFAULT_SETTINGS, isConfigured } from "@/lib/engines/client";
 import type { EngineId, EngineSettings } from "@/lib/engines/types";
 import { useSettings } from "@/lib/settings";
 
@@ -34,8 +34,7 @@ export function SettingsDialog() {
   async function test(engine: EngineId) {
     setTests((t) => ({ ...t, [engine]: { status: "running" } }));
     const probe: EngineSettings = draft;
-    const configured =
-      engine === "jev" ? draft.jev.apiKey.trim() : draft.laya.url.trim() && draft.laya.apiKey.trim();
+    const configured = engine === "jev" ? draft.jev.apiKey.trim() : isConfigured("laya", draft);
     if (!configured) {
       setTests((t) => ({ ...t, [engine]: { status: "error", message: "Fill in the fields first." } }));
       return;
@@ -136,7 +135,7 @@ export function SettingsDialog() {
             value={draft.laya.url}
             onChange={(v) => set("laya", "url", v)}
             placeholder={DEFAULT_SETTINGS.laya.url}
-            hint="Laya's System One endpoint. Change it only for a self-hosted or proxied deployment."
+            hint="Laya's System One endpoint. For a local Laya use e.g. http://localhost:8000/v1/systemone; it is called straight from the browser and needs no key unless it requires one."
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <Field

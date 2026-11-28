@@ -1,4 +1,5 @@
 import { buildSystemOneBody, estimateTokens, parseChoiceResponse } from "./protocol";
+import { isLocalHost } from "../proxyTarget";
 import { simulateDecision } from "./simulate";
 import {
   EngineError,
@@ -18,7 +19,16 @@ export const DEFAULT_SETTINGS: EngineSettings = {
 export function isConfigured(engine: EngineId, s: EngineSettings): boolean {
   return engine === "jev"
     ? Boolean(s.jev.apiKey.trim() && s.jev.baseUrl.trim())
-    : Boolean(s.laya.url.trim() && s.laya.apiKey.trim());
+    : Boolean(s.laya.url.trim() && (s.laya.apiKey.trim() || isLocalEndpoint(s.laya.url)));
+}
+
+/** True for endpoints on this machine or the local network (e.g. a self-hosted Laya). */
+export function isLocalEndpoint(endpoint: string): boolean {
+  try {
+    return isLocalHost(new URL(endpoint.trim()).hostname);
+  } catch {
+    return false;
+  }
 }
 
 export function endpointFor(engine: EngineId, s: EngineSettings): string {
@@ -43,14 +53,18 @@ export async function decide<Q extends Record<string, string>>(
   const cfg = engine === "jev" ? settings.jev : settings.laya;
   const body = buildSystemOneBody(req.state, req.questions, cfg.model.trim() || undefined);
   const started = performance.now();
+  const endpoint = endpointFor(engine, settings);
   let res: Response;
   try {
-    const endpoint = endpointFor(engine, settings);
-    const proxy = process.env.NEXT_PUBLIC_DEV_PROXY;
+    // Local endpoints are called straight from the browser, so they work the
+    // same in development and in the deployed static site. Remote APIs go
+    // through the dev proxy when it exists (`npm run dev`).
+    const proxy = isLocalEndpoint(endpoint) ? "" : process.env.NEXT_PUBLIC_DEV_PROXY;
+    const key = cfg.apiKey.trim();
     res = await fetch(proxy || endpoint, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${cfg.apiKey.trim()}`,
+        ...(key ? { Authorization: `Bearer ${key}` } : {}),
         "Content-Type": "application/json",
         ...(proxy ? { "x-proxy-target": endpoint } : {}),
       },
@@ -60,9 +74,11 @@ export async function decide<Q extends Record<string, string>>(
   } catch (err) {
     if ((err as Error).name === "AbortError") throw err;
     throw new EngineError(
-      process.env.NEXT_PUBLIC_DEV_PROXY
-        ? "Network error. Check that the dev server is still running."
-        : "Network error. The API may not allow browser requests (CORS). Run the app with npm run dev, or see the README for proxy options.",
+      isLocalEndpoint(endpoint)
+        ? `Network error. Check that the service at ${endpoint} is running and allows browser requests (CORS).`
+        : process.env.NEXT_PUBLIC_DEV_PROXY
+          ? "Network error. Check that the dev server is still running."
+          : "Network error. The API may not allow browser requests (CORS). Run the app with npm run dev, or see the README for proxy options.",
       engine,
     );
   }
