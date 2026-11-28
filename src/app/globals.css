@@ -11,7 +11,7 @@
   --jev-2: #7c3aed;
   --laya: #2dd4bf;
   --laya-2: #0891b2;
-  --encorp: #f5b544;
+  --encorp: #1d9cff;
 }
 
 @theme inline {
@@ -50,7 +50,7 @@ body {
   background:
     radial-gradient(60rem 30rem at 15% -10%, rgb(124 58 237 / 0.18), transparent 60%),
     radial-gradient(50rem 30rem at 90% 0%, rgb(8 145 178 / 0.16), transparent 60%),
-    radial-gradient(40rem 20rem at 50% 110%, rgb(245 181 68 / 0.06), transparent 60%);
+    radial-gradient(40rem 20rem at 50% 110%, rgb(29 156 255 / 0.07), transparent 60%);
 }
 
 .grid-bg {
@@ -140,4 +140,171 @@ body {
 
 .btn-primary:disabled {
   opacity: 0.5;
+}
+
+/* ---------- Guide page animations ---------- */
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.dash-flow {
+  stroke-dasharray: 6 6;
+  animation: dash-flow 0.9s linear infinite;
+}
+
+@keyframes core-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}
+
+.core-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: core-pulse 2.4s ease-in-out infinite;
+}
+
+/* Answer chips pop in one after another, hold, and fade so the loop restarts. */
+@keyframes chip-in {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  22%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.chip-in {
+  animation: chip-in 5s ease-out infinite both;
+}
+
+/* Chat LLM lane: text appears one character at a time. */
+@keyframes type-out {
+  0% {
+    width: 0;
+  }
+  80%,
+  100% {
+    width: 100%;
+  }
+}
+
+.type-out {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  animation: type-out 7s steps(64, end) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  animation: blink 1s step-end infinite;
+}
+
+/* Decision lane: the whole answer lands almost at once. */
+@keyframes snap-in {
+  0%,
+  3% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  6%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.snap-in {
+  animation: snap-in 7s ease-out infinite both;
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.grow-x {
+  transform-origin: left center;
+  animation: grow-x 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.float-y {
+  animation: float-y 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-flow,
+  .core-pulse,
+  .chip-in,
+  .type-out,
+  .caret,
+  .snap-in,
+  .grow-x,
+  .float-y {
+    animation: none;
+  }
+  .type-out {
+    width: auto;
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.grow-y {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: grow-y 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grow-y {
+    animation: none;
+  }
 }

@@ -6,10 +6,10 @@ import { useSettings } from "@/lib/settings";
 import { ArenaLogo, MadeByEncorp } from "./Brand";
 
 const NAV = [
+  { href: "/guide", label: "How it works" },
   { href: "/classifier", label: "Classifier" },
   { href: "/snake", label: "Snake" },
   { href: "/glide", label: "Glide" },
-  { href: "/guide", label: "Guide" },
 ];
 
 export function Header() {
@@ -37,7 +37,7 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-full px-2 py-1.5 text-xs transition sm:px-3 sm:text-sm ${
+                className={`rounded-full px-2 py-1.5 text-xs whitespace-nowrap transition sm:px-3 sm:text-sm ${
                   active ? "text-text bg-white/10" : "text-muted hover:text-text"
                 }`}
               >

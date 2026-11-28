@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MadeByEncorp, REPO_URL } from "@/components/Brand";
+import { REPO_URL } from "@/components/Brand";
 import { CodeBlock } from "@/components/CodeBlock";
+import {
+  ChoiceViz,
+  HeroFlow,
+  NoulViz,
+  Playground,
+  RaceLanes,
+  RoutingDiagram,
+  ScoreViz,
+  UseIcon,
+  ValleyDiagram,
+} from "@/components/guide/Visuals";
 import { JEV_PRICING, LAYA_PRICING } from "@/lib/pricing";
 
 export const metadata: Metadata = {
-  title: "Guide · Jev vs Laya",
+  title: "How decision models work · Jev vs Laya",
   description:
     "What Jev and Laya are, how System One decision models work, how they differ from chat LLMs, and how to run each one correctly.",
 };
@@ -14,12 +25,16 @@ const SKILL_URL = `${REPO_URL}/tree/main/plugins/jev-router`;
 
 const TOC = [
   ["what", "What they are"],
-  ["how", "How a decision works"],
+  ["idea", "The big idea"],
+  ["how", "How a call works"],
+  ["try", "Try it"],
+  ["inside", "Inside the engines"],
   ["vs-llm", "Versus a chat LLM"],
-  ["compare", "Jev and Laya compared"],
-  ["run-jev", "Running Jev"],
-  ["run-laya", "Running Laya"],
-  ["routing", "Routing Claude with Jev"],
+  ["compare", "Jev vs Laya"],
+  ["uses", "Where they shine"],
+  ["run-jev", "Run Jev"],
+  ["run-laya", "Run Laya"],
+  ["routing", "Route Claude with Jev"],
 ] as const;
 
 const JEV_CURL = `curl https://api.typesafe.ai/v1/systemone \\
@@ -103,7 +118,7 @@ out = agent.predict(
                     "criteria": {"billing": "invoices, refunds", "technical": "bugs, outages"}}},
 )
 a = out["answers"]["department"]
-a["choice"], a["route"]      # e.g. 'billing', 'auto'  (gate on route, not on a raw confidence)`;
+a["choice"], a["route"]      # e.g. 'billing', 'auto'  (gate on route or answer_confidence)`;
 
 const SKILL_INSTALL = `# Claude Code: install the skill as a plugin from this repo
 claude plugin marketplace add martin-key/jev-vs-laya
@@ -145,19 +160,35 @@ reply = anthropic.Anthropic().messages.create(
 export default function GuidePage() {
   return (
     <div className="pt-12 sm:pt-16">
-      <header className="text-center">
-        <MadeByEncorp className="mx-auto" />
-        <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
-          Decision models, explained.
-          <br />
-          <span className="text-gradient-jev">Jev</span>
-          <span className="text-muted px-3">and</span>
-          <span className="text-gradient-laya">Laya</span>
-        </h1>
-        <p className="text-muted mx-auto mt-5 max-w-2xl text-lg">
-          What a System One model is, why it is not a chatbot, how to call each one correctly, and how to let
-          one decide which Claude model should do the real work.
-        </p>
+      <header className="relative">
+        <div className="text-center">
+          <p className="text-muted text-sm tracking-wide uppercase">A visual guide · 5 minute read</p>
+          <h1 className="mx-auto mt-3 max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl">
+            How decision models
+            <br />
+            like <span className="text-gradient-jev">Jev</span> and{" "}
+            <span className="text-gradient-laya">Laya</span> work
+          </h1>
+          <p className="text-muted mx-auto mt-5 max-w-2xl text-lg">
+            A chat model writes. A decision model <span className="text-text">decides</span>: it reads your
+            text once and returns typed answers with probabilities in a fraction of a second. Here is what
+            that means, how to run each one, and how to let one pick the right Claude model for the job.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <a href="#what" className="btn-primary">
+              Start reading
+            </a>
+            <Link
+              href="/classifier"
+              className="border-line rounded-full border bg-white/5 px-5 py-2 text-sm font-medium transition hover:bg-white/10"
+            >
+              See them live
+            </Link>
+          </div>
+        </div>
+        <div className="card grid-bg mx-auto mt-12 max-w-5xl overflow-hidden p-4 sm:p-8">
+          <HeroFlow />
+        </div>
       </header>
 
       <nav aria-label="On this page" className="mt-10 flex flex-wrap justify-center gap-2">
@@ -222,46 +253,135 @@ export default function GuidePage() {
         </div>
       </Section>
 
-      {/* How a decision works */}
-      <Section id="how" n="02" title="How a decision works">
-        <p className="text-muted max-w-3xl">
-          Every call has the same shape. You send a <Code>state</Code> (a string, a JSON object or an array)
-          and a set of named <Code>questions</Code>. The model reads the state once and answers every question
-          in a single forward pass. Nothing is generated token by token, so the cost is constant and the
-          output always fits the type you asked for.
-        </p>
-        <div className="card grid-bg mt-6 overflow-hidden p-4 sm:p-6">
-          <FlowDiagram />
+      {/* The big idea */}
+      <Section id="idea" n="02" title="The big idea: System 1, not System 2">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-center [&>*]:min-w-0">
+          <div className="text-muted space-y-4">
+            <p>
+              Psychologist Daniel Kahneman described two modes of thinking.{" "}
+              <span className="text-text">System 2</span> is slow and deliberate: you work it out step by
+              step. <span className="text-text">System 1</span> is fast and intuitive: you glance at an email
+              and just know it is spam.
+            </p>
+            <p>
+              Chat LLMs work like System 2. They write their answer one token at a time, which is great for
+              essays and code but slow, costly and hard to parse when all you need is a decision.
+            </p>
+            <p>
+              Jev and Laya work like System 1. They read the input once and return every answer together,
+              already typed and scored. Nothing to parse, and nothing outside the options you gave.
+            </p>
+          </div>
+          <RaceLanes />
         </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {[
-            [
-              "choice",
-              "Pick one option from a named set. Returns the choice, a probability per option and a confidence.",
-              "Which team handles this ticket?",
-            ],
-            [
-              "score",
-              "Place the input on an ordered rubric (up to 10 levels on Jev). Returns the probability-weighted level.",
-              "How urgent is it, 0 to 3?",
-            ],
-            [
-              "noul",
-              "A yes/no statement. Returns P(true) from 0 to 1. 0.5 means unsure, not “medium”.",
-              "Does it threaten to cancel?",
-            ],
-          ].map(([type, body, ex]) => (
-            <div key={type} className="card p-5">
-              <span className="border-line rounded-full border px-2 py-0.5 font-mono text-xs">{type}</span>
-              <p className="text-muted mt-3 text-sm">{body}</p>
-              <p className="text-text/80 mt-3 text-sm italic">“{ex}”</p>
+      </Section>
+
+      {/* How a call works */}
+      <Section id="how" n="03" title="How a call works">
+        <p className="text-muted max-w-3xl">
+          Every call has the same shape. You send a <Code>state</Code> (any text, a JSON object or an array)
+          and a set of named <Code>questions</Code>. The model reads the state once and answers every question
+          in the same forward pass, so asking three questions costs about the same as asking one. There are
+          three question types:
+        </p>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <TypeCard
+            type="choice"
+            color="text-jev"
+            title="Pick one option"
+            body="A named set of options, each with a short description. Returns the pick, a probability for every option and a confidence."
+            example="Which team should handle this ticket?"
+          >
+            <ChoiceViz />
+          </TypeCard>
+          <TypeCard
+            type="score"
+            color="text-laya"
+            title="Place it on a scale"
+            body="An ordered rubric, up to 10 levels on Jev, each level described. Returns the probability-weighted level."
+            example="How urgent is it, 0 to 3?"
+          >
+            <ScoreViz />
+          </TypeCard>
+          <TypeCard
+            type="noul"
+            color="text-encorp"
+            title="Yes or no, as a probability"
+            body="A statement to judge. Returns P(true) from 0 to 1. A value near 0.5 means unsure, not “medium”."
+            example="Does it threaten to cancel?"
+          >
+            <NoulViz />
+          </TypeCard>
+        </div>
+      </Section>
+
+      {/* Try it */}
+      <Section id="try" n="04" title="Try it: the same three questions, three inputs">
+        <p className="text-muted mb-6 max-w-3xl">
+          Pick an example. The questions stay the same; only the state changes. Watch how the answers and
+          their probabilities move.
+        </p>
+        <Playground />
+      </Section>
+
+      {/* Inside the engines */}
+      <Section id="inside" n="05" title="Inside the engines">
+        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
+          <div className="card border-laya/25 p-5 sm:p-6">
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-gradient-laya text-lg font-semibold">Laya: every answer is a valley</h3>
+              <span className="text-muted text-xs">open source</span>
             </div>
-          ))}
+            <div className="mt-4">
+              <ValleyDiagram />
+            </div>
+            <p className="text-muted mt-3 text-sm">
+              Laya puts a small decision engine on top of a frozen language model that reads the input. Each
+              possible answer becomes a valley; the input is dropped in like a particle and settles where it
+              fits best. Where it lands is the answer and how deep it lands is the probability. It is
+              deterministic, costs the same every time and generates no text.
+            </p>
+            <ul className="text-muted mt-4 grid gap-2 text-sm sm:grid-cols-2">
+              <li className="card p-3">
+                <span className="text-text font-medium">abstain</span>: it declines to answer when it would be
+                too likely to be wrong.
+              </li>
+              <li className="card p-3">
+                <span className="text-text font-medium">prediction set</span>: every option still plausible.
+                More than one means the input is ambiguous.
+              </li>
+              <li className="card p-3">
+                <span className="text-text font-medium">unbound</span>: the input looks unlike anything it
+                knows.
+              </li>
+              <li className="card p-3">
+                <span className="text-text font-medium">answer_confidence</span>: the probability of the
+                answer it gave. Gate on this one.
+              </li>
+            </ul>
+          </div>
+          <div className="card border-jev/25 p-5 sm:p-6">
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-gradient-jev text-lg font-semibold">Jev: trained to be calibrated</h3>
+              <span className="text-muted text-xs">hosted API</span>
+            </div>
+            <CalibrationViz />
+            <p className="text-muted mt-3 text-sm">
+              TypeSafe trains Jev with RLCD, reinforcement learning for calibrated decisions. The goal is that
+              its probabilities mean what they say: across many answers given with 0.9 confidence, about 9 in
+              10 should be right. That makes the number safe to branch on, for example to send anything under
+              0.7 to a person.
+            </p>
+            <p className="text-muted mt-3 text-sm">
+              Calibration holds over groups of answers. It never promises that one particular answer is
+              correct.
+            </p>
+          </div>
         </div>
       </Section>
 
       {/* Versus a chat LLM */}
-      <Section id="vs-llm" n="03" title="How they differ from a standard LLM">
+      <Section id="vs-llm" n="06" title="How they differ from a standard LLM">
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="text-muted border-line border-b text-xs tracking-wide uppercase">
@@ -311,7 +431,7 @@ export default function GuidePage() {
       </Section>
 
       {/* Jev and Laya compared */}
-      <Section id="compare" n="04" title="Jev and Laya, side by side">
+      <Section id="compare" n="07" title="Jev and Laya, side by side">
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="text-muted border-line border-b text-xs tracking-wide uppercase">
@@ -361,8 +481,27 @@ export default function GuidePage() {
         </p>
       </Section>
 
+      {/* Where they shine */}
+      <Section id="uses" n="08" title="Where they shine">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {USES.map((u) => (
+            <div
+              key={u.title}
+              className="card group p-5 transition hover:-translate-y-0.5 hover:border-white/20"
+            >
+              <div className="text-encorp flex h-10 w-10 items-center justify-center rounded-xl bg-white/5">
+                <UseIcon kind={u.icon} />
+              </div>
+              <h3 className="mt-4 font-semibold">{u.title}</h3>
+              <p className="text-muted mt-1 text-sm">{u.body}</p>
+              <p className="text-muted mt-3 font-mono text-xs">{u.q}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
       {/* Running Jev */}
-      <Section id="run-jev" n="05" title="Running Jev correctly">
+      <Section id="run-jev" n="09" title="Running Jev correctly">
         <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] [&>*]:min-w-0">
           <div>
             <ol className="space-y-3 text-sm">
@@ -406,7 +545,7 @@ export default function GuidePage() {
       </Section>
 
       {/* Running Laya */}
-      <Section id="run-laya" n="06" title="Running Laya correctly">
+      <Section id="run-laya" n="10" title="Running Laya correctly">
         <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr] [&>*]:min-w-0">
           <div>
             <ol className="space-y-3 text-sm">
@@ -450,7 +589,7 @@ export default function GuidePage() {
       </Section>
 
       {/* Routing */}
-      <Section id="routing" n="07" title="Let Jev pick the Claude model">
+      <Section id="routing" n="11" title="Let Jev pick the Claude model">
         <p className="text-muted max-w-3xl">
           A decision call costs a fraction of a cent and returns in well under a second, so it is cheap to ask
           it first which model a request deserves. The <strong className="text-text">jev-model-router</strong>{" "}
@@ -458,7 +597,10 @@ export default function GuidePage() {
           Haiku, Sonnet or Opus. It works with Jev or Laya, because both speak the same protocol, and it uses
           the same questions as Laya&apos;s built-in <Code>router_questions()</Code> preset.
         </p>
-        <div className="mt-6 grid gap-4 md:grid-cols-4">
+        <div className="mt-6">
+          <RoutingDiagram />
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-4">
           {[
             ["Score below 1", "Haiku", "lookups, one-liners, small talk"],
             ["Score 1 to 2", "Sonnet", "several steps, normal writing and code"],
@@ -579,73 +721,133 @@ function ExtLink({ href, children }: { href: string; children: React.ReactNode }
   );
 }
 
-function FlowDiagram() {
+function TypeCard({
+  type,
+  color,
+  title,
+  body,
+  example,
+  children,
+}: {
+  type: string;
+  color: string;
+  title: string;
+  body: string;
+  example: string;
+  children: React.ReactNode;
+}) {
   return (
-    <svg viewBox="0 0 860 220" className="h-auto w-full" role="img" aria-labelledby="flow-title">
-      <title id="flow-title">
-        A state and typed questions go into the decision model in one pass and come out as typed answers with
-        probabilities.
+    <div className="card flex flex-col p-5">
+      <div className="flex items-center justify-between">
+        <span className={`border-line rounded-full border px-2 py-0.5 font-mono text-xs ${color}`}>
+          {type}
+        </span>
+        <span className="text-muted text-xs italic">&ldquo;{example}&rdquo;</span>
+      </div>
+      <h3 className="mt-4 font-semibold">{title}</h3>
+      <p className="text-muted mt-1 text-sm">{body}</p>
+      <div className="mt-auto pt-5">{children}</div>
+    </div>
+  );
+}
+
+/** Reliability diagram: a calibrated model's accuracy tracks its confidence (illustrative). */
+function CalibrationViz() {
+  const pts = [
+    [0.55, 0.53],
+    [0.65, 0.66],
+    [0.75, 0.73],
+    [0.85, 0.86],
+    [0.95, 0.94],
+  ];
+  const x = (v: number) => 40 + ((v - 0.5) / 0.5) * 230;
+  const y = (v: number) => 190 - ((v - 0.5) / 0.5) * 160;
+  return (
+    <svg viewBox="0 0 300 220" className="mt-4 h-auto w-full" role="img" aria-labelledby="calib-title">
+      <title id="calib-title">
+        Calibration: for a well-calibrated model, answers given with confidence 0.9 are right about 90% of the
+        time, so the points sit on the diagonal.
       </title>
-      {/* state */}
-      <rect x="10" y="30" width="200" height="160" rx="14" fill="#131624" stroke="rgba(255,255,255,0.15)" />
-      <text x="30" y="58" fontSize="13" fill="#8b90a7" fontFamily="monospace">
-        state
-      </text>
-      {[80, 96, 112, 128].map((y, i) => (
-        <rect
-          key={y}
-          x="30"
-          y={y}
-          width={[150, 120, 160, 90][i]}
-          height="6"
-          rx="3"
-          fill="rgba(255,255,255,0.18)"
-        />
-      ))}
-      <text x="30" y="166" fontSize="13" fill="#8b90a7" fontFamily="monospace">
-        questions ×3
-      </text>
-      {/* arrow in */}
-      <path d="M215 110 H300" stroke="rgba(255,255,255,0.35)" strokeWidth="2" strokeDasharray="4 4" />
-      {/* model */}
-      <rect x="305" y="55" width="220" height="110" rx="18" fill="rgba(124,58,237,0.12)" stroke="#a78bfa" />
-      <rect x="312" y="62" width="206" height="96" rx="14" fill="none" stroke="rgba(45,212,191,0.5)" />
-      <text x="415" y="104" textAnchor="middle" fontSize="16" fill="#eef0f7" fontWeight="600">
-        Jev / Laya
-      </text>
-      <text x="415" y="126" textAnchor="middle" fontSize="12" fill="#8b90a7">
-        one forward pass · no text generated
-      </text>
-      {/* arrows out */}
-      {[45, 110, 175].map((y) => (
-        <path
-          key={y}
-          d={`M530 110 C575 110 575 ${y} 620 ${y}`}
-          stroke="rgba(255,255,255,0.35)"
-          strokeWidth="2"
-          fill="none"
-          strokeDasharray="4 4"
-        />
-      ))}
-      {/* answers */}
-      {[
-        [20, "choice", "billing", "p 0.95", "#a78bfa"],
-        [85, "score", "2.4 / 3", "p dist.", "#2dd4bf"],
-        [150, "noul", "0.97", "P(true)", "#f5b544"],
-      ].map(([y, type, val, sub, color]) => (
-        <g key={type as string} transform={`translate(625 ${y})`}>
-          <rect width="225" height="50" rx="10" fill="#131624" stroke={color as string} strokeOpacity="0.7" />
-          <text x="14" y="30" fontSize="12" fill="#8b90a7" fontFamily="monospace">
-            {type}
-          </text>
-          <text x="80" y="31" fontSize="15" fill="#eef0f7" fontWeight="600">
-            {val}
-          </text>
-          <text x="211" y="30" textAnchor="end" fontSize="11" fill={color as string}>
-            {sub}
-          </text>
+      <rect
+        x="40"
+        y="30"
+        width="230"
+        height="160"
+        fill="rgba(255,255,255,0.02)"
+        stroke="rgba(255,255,255,0.08)"
+      />
+      <line
+        x1={x(0.5)}
+        y1={y(0.5)}
+        x2={x(1)}
+        y2={y(1)}
+        stroke="rgba(255,255,255,0.25)"
+        strokeDasharray="4 4"
+      />
+      {pts.map(([c, a], i) => (
+        <g key={c}>
+          <rect
+            x={x(c) - 14}
+            y={y(a)}
+            width="28"
+            height={190 - y(a)}
+            rx="4"
+            fill="rgba(167,139,250,0.25)"
+            stroke="#a78bfa"
+            strokeOpacity="0.6"
+            className="grow-y"
+            style={{ animationDelay: `${i * 0.1}s` }}
+          />
         </g>
       ))}
+      <text x="155" y="212" textAnchor="middle" fontSize="10" fill="#8b90a7">
+        confidence the model gave
+      </text>
+      <text x="14" y="110" textAnchor="middle" fontSize="10" fill="#8b90a7" transform="rotate(-90 14 110)">
+        how often it was right
+      </text>
+      <text x={x(0.98)} y={y(0.98) - 6} textAnchor="end" fontSize="10" fill="#c4b5fd">
+        perfect calibration
+      </text>
     </svg>
   );
 }
+
+const USES = [
+  {
+    icon: "route" as const,
+    title: "Model routing",
+    body: "Send easy requests to a small model and hard ones to a big one, decided in one cheap call.",
+    q: "score: how hard is this request?",
+  },
+  {
+    icon: "triage" as const,
+    title: "Ticket and email triage",
+    body: "Team, urgency, sentiment and churn risk for every message, before a person opens it.",
+    q: "choice: which team handles it?",
+  },
+  {
+    icon: "guard" as const,
+    title: "Prompt guardrails",
+    body: "Flag jailbreaks, prompt injection and data leaks in front of an LLM, in milliseconds.",
+    q: "noul: is this a prompt injection?",
+  },
+  {
+    icon: "moderate" as const,
+    title: "Content moderation",
+    body: "Toxicity, harassment and threats as calibrated probabilities you can set thresholds on.",
+    q: "noul: is this harassment?",
+  },
+  {
+    icon: "score" as const,
+    title: "Scoring and ranking",
+    body: "Lead quality, review sentiment or document relevance on a rubric you define.",
+    q: "score: how strong is this lead, 0 to 4?",
+  },
+  {
+    icon: "agent" as const,
+    title: "Fast agent steps",
+    body: "Next-move decisions for agents and games, like the Snake and Glide demos in this app.",
+    q: "choice: up, down, left or right?",
+  },
+];

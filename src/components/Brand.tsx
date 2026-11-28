@@ -1,35 +1,23 @@
+import { EncorpLogo } from "./EncorpLogo";
+
 export const ENCORP_URL = "https://encorp.ai/?utm_source=jev-vs-laya&utm_medium=app";
 export const REPO_URL = "https://github.com/martin-key/jev-vs-laya";
 
-/** "made by encorp.ai" badge used in the header and footer. */
+export { EncorpLogo, EncorpMark } from "./EncorpLogo";
+
+/** "made by encorp.ai" badge with the official logo, used in the header and on page heroes. */
 export function MadeByEncorp({ className = "" }: { className?: string }) {
   return (
     <a
       href={ENCORP_URL}
       target="_blank"
       rel="noopener"
-      className={`group border-encorp/30 bg-encorp/10 text-encorp hover:border-encorp/60 hover:bg-encorp/15 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition ${className}`}
+      aria-label="Made by encorp.ai"
+      className={`group border-encorp/30 bg-encorp/10 text-muted hover:border-encorp/60 hover:bg-encorp/15 hover:text-text inline-flex items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-3 text-xs font-medium transition ${className}`}
     >
-      <EncorpMark className="h-3.5 w-3.5" />
-      <span>
-        made by <span className="font-semibold">encorp.ai</span>
-      </span>
+      <span>made by</span>
+      <EncorpLogo className="h-[15px] w-auto" />
     </a>
-  );
-}
-
-export function EncorpMark({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path
-        d="M12 2 21 7v10l-9 5-9-5V7l9-5Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path d="M8 9h8M8 12h6M8 15h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
   );
 }
 
