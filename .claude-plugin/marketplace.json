@@ -1,0 +1,11 @@
+{
+  "name": "jev-vs-laya",
+  "owner": { "name": "encorp.ai", "url": "https://encorp.ai" },
+  "plugins": [
+    {
+      "name": "jev-router",
+      "source": "./plugins/jev-router",
+      "description": "Use Jev or Laya, System One decision models, to pick which Claude model should handle a request."
+    }
+  ]
+}

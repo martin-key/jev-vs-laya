@@ -51,6 +51,12 @@ export default function Home() {
           <Link href="/classifier" className="btn-primary">
             Start the demos
           </Link>
+          <Link
+            href="/guide"
+            className="border-line rounded-full border bg-white/5 px-5 py-2 text-sm font-medium transition hover:bg-white/10"
+          >
+            How they work
+          </Link>
           <OpenSettingsButton />
         </div>
       </section>

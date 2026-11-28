@@ -9,6 +9,7 @@ const NAV = [
   { href: "/classifier", label: "Classifier" },
   { href: "/snake", label: "Snake" },
   { href: "/glide", label: "Glide" },
+  { href: "/guide", label: "Guide" },
 ];
 
 export function Header() {
